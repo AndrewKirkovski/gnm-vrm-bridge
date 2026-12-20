@@ -49,6 +49,14 @@ class Tests(unittest.TestCase):
         weights, _ = self.face.update(sample(jaw_drop=0.4))
         self.assertEqual(weights["JawOpen"], 0)
 
+    def test_neutral_is_exact_after_calibration(self):
+        data, rot = sample(jaw_drop=0.17)
+        rot = rot.astype(np.float32)
+        rot[2, 0, 2] = 1e-8
+        weights, q = self.face.update((data, rot))
+        self.assertEqual(max(weights.values()), 0)
+        self.assertEqual(q, (0, 0, 0, 1))
+
     def test_head_and_gaze(self):
         self.face.update(sample())
         data, rot = sample()

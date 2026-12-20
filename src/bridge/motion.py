@@ -72,6 +72,7 @@ class Motion:
             head = rot[0] @ rot[1]
             if self.neutral is None:
                 self.neutral = (raw, head, rot[2:].copy())
+                return self.values, (0.0, 0.0, 0.0, 1.0)
             zero, anchor, eyes = self.neutral
             # Camera coordinates to Unity (reflect Y), relative to neutral.
             basis = np.diag([1.0, -1.0, 1.0])
