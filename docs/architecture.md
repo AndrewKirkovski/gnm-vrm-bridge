@@ -7,4 +7,6 @@ The main window runs on the Tk event loop. A worker loads verified weights and r
 3. Google's LiteRT mapper produces 68 OpenXR values. The bridge composes neck and head rotation, subtracts the neutral pose and converts to a Unity quaternion. Eye rotations supply gaze. Profile mapping adjusts expression weights against the neutral frame.
 4. The sender writes one OSC bundle per tracking update to localhost. Each bundle contains `/VMC/Ext/OK`, `/VMC/Ext/T`, a Head `/VMC/Ext/Bone/Pos`, named `/VMC/Ext/Blend/Val` messages and `/VMC/Ext/Blend/Apply`. See the [VMC specification](https://protocol.vmc.info/english.html). Only the head and face are driven. The receiver controls the remaining pose.
 
-The first accepted frame sets neutral. Calibrate clears it. Missing faces decay toward neutral. On stop or disconnect the bridge sends a final neutral packet and closes the socket. UDP cannot confirm receipt.
+The first accepted frame sets neutral. Calibrate forces a fresh GLR check on each frame until a face is detected. The previous neutral pose stays in effect until then. Motion decays toward neutral when the face is missing.
+
+Each run has its own stop signal. On stop or disconnect the bridge sends a final neutral packet and closes the socket. UDP cannot confirm receipt. The window waits for the capture thread to release the camera before enabling another run. If a driver stalls for more than two seconds during shutdown, you can close the window. The command-line live test reports a timeout in this case.

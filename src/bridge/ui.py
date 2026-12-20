@@ -57,6 +57,7 @@ class App(tk.Tk):
         self.folder = folder
         self.events = queue.SimpleQueue()
         self.stop = threading.Event()
+        self.waiting_for_camera = threading.Event()
         self.calibrate = threading.Event()
         self.busy = False
         self.controls = []
@@ -214,7 +215,7 @@ class App(tk.Tk):
         if path:
             summary = dict(
                 version=VERSION,
-                backend=self.values["backend"].get(),
+                backend=self.latest.get("backend", self.values["backend"].get()),
                 latest=self.latest,
                 files={k: (self.folder / (k + ".tflite")).is_file() for k in FILES},
             )
@@ -236,8 +237,10 @@ class App(tk.Tk):
             self.status.set(str(exc))
             return
         self.busy = True
-        self.stop.clear()
+        self.stop = threading.Event()
+        self.waiting_for_camera.clear()
         self.calibrate.clear()
+        self.latest = {}
         for control in self.controls:
             control.configure(state="disabled")
         self.toggle.configure(
@@ -250,7 +253,14 @@ class App(tk.Tk):
         threading.Thread(target=self.worker, args=(mode, cfg, archive), daemon=True).start()
 
     def worker(self, mode, cfg, archive):
-        post = self.events.put
+        def post(item):
+            if isinstance(item, dict):
+                item = dict(item, backend=cfg["backend"])
+            self.events.put(item)
+
+        def slow_stop():
+            self.waiting_for_camera.set()
+            post("Waiting for camera release. You can close the app.")
 
         def progress(message):
             if self.stop.is_set():
@@ -263,11 +273,11 @@ class App(tk.Tk):
                 return
             ensure(self.folder, progress, download=mode == "download", archive=archive)
             if mode == "live":
-                live(self.folder, cfg, self.stop, self.calibrate, post)
+                live(self.folder, cfg, self.stop, self.calibrate, post, on_slow_stop=slow_stop)
                 post("Camera stopped")
             elif mode == "benchmark":
-                post("Running GMR and mapper on a synthetic input...")
-                post(benchmark(Tracker(self.folder, cfg["backend"])))
+                progress("Running GMR and mapper on a synthetic input...")
+                progress(benchmark(Tracker(self.folder, cfg["backend"]), stop=self.stop))
         except InterruptedError:
             post("Stopped")
         except Exception as exc:
@@ -307,7 +317,7 @@ class App(tk.Tk):
         self.after(80, self.poll)
 
     def quit_app(self):
-        if self.busy:
+        if self.busy and not self.waiting_for_camera.is_set():
             self.stop.set()
             self.status.set("Finishing current operation before closing...")
             self.after(250, self.quit_app)

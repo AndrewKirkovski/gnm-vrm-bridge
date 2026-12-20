@@ -106,7 +106,13 @@ def licenses():
 
 def package():
     licenses()
-    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "CHANGELOG.md"):
+    for name in (
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md",
+        "README.md",
+        "CHANGELOG.md",
+        "CONTRIBUTING.md",
+    ):
         shutil.copyfile(ROOT / name, APP / name)
     shutil.copytree(ROOT / "docs", APP / "docs", dirs_exist_ok=True)
     shutil.copytree(ROOT / "src/bridge/profiles", APP / "profiles", dirs_exist_ok=True)

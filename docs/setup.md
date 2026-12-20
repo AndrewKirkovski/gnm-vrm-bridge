@@ -10,7 +10,7 @@ Download the application ZIP from [Releases](https://github.com/AndrewKirkovski/
 2. Open **Settings** and **General settings** in VSeeFace. Enable **VMC receiver (disables tracking)** and set its receiving port to `39539`. Turn off the receiver's **Track** overrides, including **Track face features**. Leave **Send data with VMC protocol** off.
 3. Launch the bridge and match the VMC port. Select **Test motion (10 s)**. The test sends a repeating head turn, blinks and mouth movement. It ends at neutral. It uses no camera and no Google weights.
 4. Choose **Download models**, or select **Import ZIP** and open the model ZIP without extracting it. Both methods check each SHA-256 digest. If interrupted, try again. Verified files are reused. The current incomplete file starts over.
-5. Start with camera index 0. Face forward with a relaxed mouth when you click **Start tracking**. Tracking starts after file checks and model loading. Recenter with **Calibrate**. Check blinks, smiles and jaw movement. Move out of frame and check that motion returns toward neutral.
+5. Start with camera index 0. Face forward with a relaxed mouth when you click **Start tracking**. Tracking starts after file checks and model loading. Select **Calibrate** to recenter. Hold a neutral expression until the tracker finds your face again. Check blinks, smiles and jaw movement. Move out of frame and check that motion returns toward neutral.
 
 ```mermaid
 flowchart LR
@@ -35,8 +35,11 @@ Check the preview before selecting **Start Virtual Camera**. In the call app, ch
 | Camera cannot open | Close other camera users. Try index 1 or 2. Check Windows camera access for desktop apps. |
 | Searching for face | Center one well-lit face. Move closer. Check the lens cover and camera index. |
 | Camera disconnects | Reconnect the device and click Start tracking again. |
+| Waiting for camera release | Wait for the driver to finish the current read or close the app. Start tracking becomes available after the camera closes. |
 | DirectML fails | Update the display driver or use CPU mode to isolate a GPU problem. |
 | Motion lags | Close GPU-heavy tasks. Reduce smoothing. Compare processing time to the benchmark. |
 | Models fail verification | Retry Download models or use the official offline pack. Check free disk space. |
 
-For a support request, use **Diagnostics** and review the JSON before sharing. Include the app version and the failing step. Keep personal files out of public issues.
+To compare DirectML and CPU, run **Benchmark** for each backend. **Cancel** stops the benchmark after the current prediction finishes. Save **Diagnostics** before starting another action, which clears the measurements. Changing the backend selection alone keeps the original result and its backend.
+
+For a support request, review the exported JSON before sharing. Include the app version and the failing step. Keep personal files out of public issues.

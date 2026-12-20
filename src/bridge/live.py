@@ -58,6 +58,9 @@ def capture(index, frames, stop):
         camera = cv2.VideoCapture(index, cv2.CAP_DSHOW)
         if not camera.isOpened():
             camera.release()
+            camera = None
+            if stop.is_set():
+                return
             camera = cv2.VideoCapture(index, cv2.CAP_MSMF)
         if not camera.isOpened():
             raise RuntimeError("Cannot open camera. Check its index and close other camera apps.")
@@ -66,6 +69,8 @@ def capture(index, frames, stop):
         camera.set(cv2.CAP_PROP_FPS, 30)
         while not stop.is_set():
             ok, image = camera.read()
+            if stop.is_set():
+                break
             if not ok or image is None:
                 raise RuntimeError("Camera disconnected. Reconnect and start again.")
             try:
@@ -88,7 +93,7 @@ def capture(index, frames, stop):
             camera.release()
 
 
-def live(folder, cfg, stop, calibrate, report, seconds=0):
+def live(folder, cfg, stop, calibrate, report, seconds=0, *, on_slow_stop=None):
     motion = Motion(cfg["profile"], cfg)
     report("Loading " + cfg["backend"])
     tracker = Tracker(folder, cfg["backend"])
@@ -114,10 +119,14 @@ def live(folder, cfg, stop, calibrate, report, seconds=0):
                 continue
             if isinstance(item, Exception):
                 raise item
+            if stop.is_set():
+                break
             timestamp, image = item
             recent = time.perf_counter()
-            result = tracker.track(image)
-            if calibrate.is_set():
+            # A click during inference must apply to a later detection.
+            recalibrating = calibrate.is_set()
+            result = tracker.track(image, fresh=recalibrating)
+            if recalibrating and result is not None:
                 motion.reset()
                 calibrate.clear()
             sender.send(motion, result)
@@ -144,8 +153,15 @@ def live(folder, cfg, stop, calibrate, report, seconds=0):
                 break
     finally:
         stop.set()
-        sender.close(motion)
-        thread.join(timeout=2)
+        try:
+            sender.close(motion)
+        finally:
+            thread.join(timeout=2)
+            if thread.is_alive():
+                if on_slow_stop is None:
+                    raise RuntimeError("Camera did not close within two seconds.")
+                on_slow_stop()
+                thread.join()
     return dict(
         frames=total, tracked=hits, fps=round(max(0, total - 1) / max(0.001, now - start), 1)
     )

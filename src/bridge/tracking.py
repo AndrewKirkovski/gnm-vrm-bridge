@@ -38,8 +38,8 @@ class FaceBox:
         result = self.signature(image=image)
         return result["landmarks_pixel"], result["landmarks_variances"]
 
-    def locate(self, image):
-        if self.skip and self.box:
+    def locate(self, image, *, fresh=False):
+        if not fresh and self.skip and self.box:
             self.skip -= 1
             return self.box
         h, w = image.shape[:2]
@@ -122,25 +122,30 @@ class Tracker:
             raise ValueError("Invalid tracking output. Try CPU mode.")
         return dict(zip(NAMES, weights.tolist(), strict=True)), rot[0]
 
-    def track(self, frame):
+    def track(self, frame, *, fresh=False):
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        box = self.face.locate(rgb)
+        box = self.face.locate(rgb, fresh=fresh)
         if box is None:
             return None
         return self.infer(crop(rgb, box, 252, cv2.BORDER_REPLICATE))
 
 
-def benchmark(tracker, image=None, count=30):
+def benchmark(tracker, image=None, count=30, *, stop=None):
     """Include GLR framing only when a real input was supplied."""
     x = np.zeros((1, 252, 252, 3), np.uint8)
     timings = []
+    if stop is not None and stop.is_set():
+        raise InterruptedError("Stopped")
     for i in range(count + 5):
         start = perf_counter()
         result = tracker.infer(x) if image is None else tracker.track(image)
+        elapsed = perf_counter() - start
+        if stop is not None and stop.is_set():
+            raise InterruptedError("Stopped")
         if result is None:
             raise ValueError("No face in the benchmark input")
         if i >= 5:
-            timings.append(1000 * (perf_counter() - start))
+            timings.append(1000 * elapsed)
     return dict(
         frames=count,
         scope="GMR + mapper" if image is None else "GLR + GMR + mapper",
