@@ -1,0 +1,14 @@
+.venv/
+.local/
+__pycache__/
+*.pyc
+.ruff_cache/
+build/
+dist/
+*.spec
+*.tflite
+*.vrm
+*.zip
+*.log
+settings.json
+.env

@@ -1,0 +1,17 @@
+[project]
+name = "gnm-vrm-bridge"
+version = "0.1.0a1"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "ai-edge-litert==2.5.0",
+  "numpy==2.5.5",
+  "opencv-python-headless==5.1.0.95",
+  "python-osc==1.10.3",
+  "onnxruntime-directml==1.24.4",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
