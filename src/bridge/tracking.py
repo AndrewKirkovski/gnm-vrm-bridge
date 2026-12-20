@@ -32,6 +32,7 @@ class FaceBox:
             self.run = self.litert
         self.box = None
         self.skip = 0
+        self.search = 0
 
     def litert(self, image):
         result = self.signature(image=image)
@@ -42,7 +43,14 @@ class FaceBox:
             self.skip -= 1
             return self.box
         h, w = image.shape[:2]
-        box = self.box or (w / 2, h / 2, max(w, h))
+        # A distant face can be too small for a full-frame GLR crop.
+        windows = (
+            (w / 2, h / 2, max(w, h)),
+            (w / 2, h * 0.45, h * 0.65),
+            (w * 0.28, h * 0.45, h * 0.65),
+            (w * 0.72, h * 0.45, h * 0.65),
+        )
+        box = self.box or windows[self.search]
         for _ in range(1 if self.box else 2):
             landmarks, variances = self.run(crop(image, box, 448, cv2.BORDER_CONSTANT))
             points = landmarks[0]
@@ -54,8 +62,10 @@ class FaceBox:
             width = (high - low).max() * 1.2 * size / 448
             if not (sigma < 16 and 0 < cx < w and 0 < cy < h and 40 < width < 2 * max(w, h)):
                 self.box = None
+                self.search = (self.search + 1) % len(windows)
                 return None
             box = (cx, cy, width)
+        self.search = 0
         self.box = box
         self.skip = 2
         return box

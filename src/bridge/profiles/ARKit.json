@@ -1,0 +1,142 @@
+{
+  "BrowDownLeft": [
+    "brow_lowerer_l"
+  ],
+  "BrowDownRight": [
+    "brow_lowerer_r"
+  ],
+  "BrowOuterUpLeft": [
+    "outer_brow_raiser_l"
+  ],
+  "BrowOuterUpRight": [
+    "outer_brow_raiser_r"
+  ],
+  "CheekSquintLeft": [
+    "cheek_raiser_l"
+  ],
+  "CheekSquintRight": [
+    "cheek_raiser_r"
+  ],
+  "EyeBlinkLeft": [
+    "eyes_closed_l"
+  ],
+  "EyeBlinkRight": [
+    "eyes_closed_r"
+  ],
+  "EyeSquintLeft": [
+    "lid_tightener_l"
+  ],
+  "EyeSquintRight": [
+    "lid_tightener_r"
+  ],
+  "EyeWideLeft": [
+    "upper_lid_raiser_l"
+  ],
+  "EyeWideRight": [
+    "upper_lid_raiser_r"
+  ],
+  "MouthSmileLeft": [
+    "lip_corner_puller_l"
+  ],
+  "MouthSmileRight": [
+    "lip_corner_puller_r"
+  ],
+  "MouthFrownLeft": [
+    "lip_corner_depressor_l"
+  ],
+  "MouthFrownRight": [
+    "lip_corner_depressor_r"
+  ],
+  "MouthDimpleLeft": [
+    "dimpler_l"
+  ],
+  "MouthDimpleRight": [
+    "dimpler_r"
+  ],
+  "MouthStretchLeft": [
+    "lip_stretcher_l"
+  ],
+  "MouthStretchRight": [
+    "lip_stretcher_r"
+  ],
+  "MouthPressLeft": [
+    "lip_pressor_l"
+  ],
+  "MouthPressRight": [
+    "lip_pressor_r"
+  ],
+  "MouthUpperUpLeft": [
+    "upper_lip_raiser_l"
+  ],
+  "MouthUpperUpRight": [
+    "upper_lip_raiser_r"
+  ],
+  "MouthLowerDownLeft": [
+    "lower_lip_depressor_l"
+  ],
+  "MouthLowerDownRight": [
+    "lower_lip_depressor_r"
+  ],
+  "NoseSneerLeft": [
+    "nose_wrinkler_l"
+  ],
+  "NoseSneerRight": [
+    "nose_wrinkler_r"
+  ],
+  "JawOpen": [
+    "jaw_drop"
+  ],
+  "JawForward": [
+    "jaw_thrust"
+  ],
+  "JawLeft": [
+    "jaw_sideways_left"
+  ],
+  "JawRight": [
+    "jaw_sideways_right"
+  ],
+  "MouthClose": [
+    "lips_toward"
+  ],
+  "MouthRollLower": [
+    "lip_suck_lb",
+    "lip_suck_rb"
+  ],
+  "MouthRollUpper": [
+    "lip_suck_lt",
+    "lip_suck_rt"
+  ],
+  "MouthShrugLower": [
+    "chin_raiser_b"
+  ],
+  "MouthShrugUpper": [
+    "chin_raiser_t"
+  ],
+  "MouthFunnel": [
+    "lip_funneler_lb",
+    "lip_funneler_lt",
+    "lip_funneler_rb",
+    "lip_funneler_rt"
+  ],
+  "MouthPucker": [
+    "lip_pucker_l",
+    "lip_pucker_r"
+  ],
+  "MouthLeft": [
+    "mouth_left"
+  ],
+  "MouthRight": [
+    "mouth_right"
+  ],
+  "CheekPuff": [
+    "cheek_puff_l",
+    "cheek_puff_r"
+  ],
+  "TongueOut": [
+    "tongue_out"
+  ],
+  "BrowInnerUp": [
+    "inner_brow_raiser_l",
+    "inner_brow_raiser_r"
+  ]
+}

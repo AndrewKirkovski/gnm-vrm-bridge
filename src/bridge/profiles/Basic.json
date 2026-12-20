@@ -1,0 +1,25 @@
+{
+  "Blink_L": [
+    "eyes_closed_l"
+  ],
+  "Blink_R": [
+    "eyes_closed_r"
+  ],
+  "A": [
+    "jaw_drop"
+  ],
+  "U": [
+    "lip_pucker_l",
+    "lip_pucker_r"
+  ],
+  "O": [
+    "lip_funneler_lb",
+    "lip_funneler_lt",
+    "lip_funneler_rb",
+    "lip_funneler_rt"
+  ],
+  "Joy": [
+    "lip_corner_puller_l",
+    "lip_corner_puller_r"
+  ]
+}
