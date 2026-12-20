@@ -1,0 +1,56 @@
+name: Windows release checks
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check src scripts tests
+      - run: python -m ruff format --check src scripts tests
+      - run: python -m unittest discover -s tests -v
+      - run: python scripts/build.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-x64
+          path: |
+            dist/GNM-VRM-Bridge-win-x64.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+  portable:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-x64
+      - name: Check hash and run without source or system Python
+        shell: pwsh
+        run: |
+          $zip = 'GNM-VRM-Bridge-win-x64.zip'
+          $hash = (Get-FileHash -LiteralPath $zip).Hash
+          if ((Get-Content -LiteralPath SHA256SUMS.txt -TotalCount 1) -ne "$hash  $zip") { throw 'Archive hash mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath 'App Test'
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $env:PYTHONPATH = ''
+          $p = Start-Process -FilePath '.\App Test\GNM-VRM-Bridge\GNM-VRM-Bridge.exe' -WindowStyle Hidden -ArgumentList '--self-test','--report','report.json' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw 'Portable test failed' }
+          $result = Get-Content -Raw -LiteralPath report.json | ConvertFrom-Json
+          if ($result.providers -notcontains 'DmlExecutionProvider') { throw 'DirectML provider missing' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and "v$($result.version)" -ne $env:GITHUB_REF_NAME) { throw 'Wrong version' }
+          $result

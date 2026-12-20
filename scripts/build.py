@@ -67,6 +67,7 @@ def licenses():
         "opencv-python-headless",
         "ai-edge-litert",
         "onnxruntime-directml",
+        "pyinstaller",
         "python-osc",
         "flatbuffers",
         "ml-dtypes",
@@ -82,14 +83,14 @@ def licenses():
         "setuptools",
     ):
         dist = md.distribution(name)
+        if name == "python-osc":
+            (out / "python-osc.txt").write_text(dist.metadata["License"], encoding="utf-8")
         for file in dist.files or []:
             if file.name.upper().startswith(
-                ("LICENSE", "COPYING", "NOTICE", "THIRDPARTYNOTICES", "COPYRIGHT")
+                ("LICENSE", "LICENCE", "COPYING", "NOTICE", "THIRDPARTYNOTICES", "COPYRIGHT")
             ):
-                dest = out / name / file.name
+                dest = out / name / str(file).replace("/", "_")
                 dest.parent.mkdir(parents=True, exist_ok=True)
-                if dest.exists() and dest.read_bytes() != file.locate().read_bytes():
-                    dest = dest.with_name(str(len(list(dest.parent.iterdir()))) + "-" + file.name)
                 shutil.copyfile(file.locate(), dest)
     for path in [
         Path(sys.base_prefix) / "LICENSE.txt",
